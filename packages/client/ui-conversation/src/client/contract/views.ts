@@ -29,4 +29,10 @@ export interface ChatStoreState {
    * persisted snapshots from before this field rehydrate without it.
    */
   inspect: { callId: CallId } | null
+  /**
+   * Whether the chat view collapses settled assistant replies into summary
+   * rows so the reader can scan their own questions first. Read with
+   * `?? false` — persisted snapshots from before this field rehydrate without it.
+   */
+  repliesCollapsed: boolean
 }

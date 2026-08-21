@@ -14,6 +14,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+- button "Collapse replies"
 - text: Explain event sourcing in one sentence. {{clock}}
 - button "Copy":
   - img

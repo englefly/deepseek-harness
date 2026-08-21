@@ -1457,4 +1457,78 @@ describe('ChatView', () => {
     expect(failedView.getByText('Compaction cancelled.')).toBeTruthy()
     expect(failedView.container.querySelector('[data-state="error"]')).not.toBeNull()
   })
+
+  it('shows the collapse toggle only once the flow carries an assistant reply', () => {
+    const empty = makeHarness({ nodes: [user(1, 'question only')] })
+    const emptyView = render(<empty.ChatView {...empty.props} />)
+    expect(emptyView.queryByRole('button', { name: '收起回复' })).toBeNull()
+
+    cleanup()
+    const withReply = makeHarness({ nodes: [user(1, 'question'), assistant(2, 'the answer')] })
+    const view = render(<withReply.ChatView {...withReply.props} />)
+    const toggle = view.getByRole('button', { name: '收起回复' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('collapse mode folds settled replies into summary rows and expands one on click', () => {
+    const h = makeHarness({
+      nodes: [user(1, 'q1'), assistant(2, 'answer one'), user(3, 'q2'), assistant(4, 'answer two')],
+    })
+    const view = render(<h.ChatView {...h.props} />)
+    act(() => { h.props.actions.setRepliesCollapsed(true) })
+
+    // The full markdown bodies are gone; each reply is a one-line summary
+    // button carrying the role label plus the first text line as preview.
+    expect(view.container.querySelector('[data-reply-expanded]')).toBeNull()
+    const summaries = view.getAllByRole('button', { name: /^回复 answer/ })
+    expect(summaries).toHaveLength(2)
+    expect(view.getByRole('button', { name: '展开回复' }).getAttribute('aria-pressed')).toBe('true')
+
+    // Clicking one summary expands only that reply.
+    fireEvent.click(view.getByRole('button', { name: '回复 answer one' }))
+    expect(view.getByText('answer one')).toBeTruthy()
+    expect(view.getByRole('button', { name: /^回复 answer two/ })).toBeTruthy()
+    expect(view.getByRole('button', { name: '回复' }).getAttribute('aria-expanded')).toBe('true')
+
+    // The expand bar folds that one back.
+    fireEvent.click(view.getByRole('button', { name: '回复' }))
+    expect(view.container.querySelector('[data-reply-expanded]')).toBeNull()
+  })
+
+  it('turning collapse mode off restores every reply body', () => {
+    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'full answer')] })
+    const view = render(<h.ChatView {...h.props} />)
+    act(() => { h.props.actions.setRepliesCollapsed(true) })
+    expect(view.container.querySelector('[data-reply-expanded]')).toBeNull()
+    act(() => { h.props.actions.setRepliesCollapsed(false) })
+    expect(view.getByText('full answer')).toBeTruthy()
+    expect(view.getByRole('button', { name: '收起回复' })).not.toBeNull()
+  })
+
+  it('never collapses a running reply while collapse mode is on', () => {
+    const h = makeHarness({
+      nodes: [user(1, 'q'), assistant(2, 'settled reply')],
+      partial: { turn: 2, step: 1, blocks: [{ kind: 'text', text: 'streaming…' }] },
+      running: true,
+    })
+    const view = render(<h.ChatView {...h.props} />)
+    act(() => { h.props.actions.setRepliesCollapsed(true) })
+    expect(view.getByRole('button', { name: /^回复 settled reply/ })).toBeTruthy()
+    expect(view.getByText('streaming…')).toBeTruthy()
+  })
+
+  it('keeps tool-head-only assistant steps invisible in collapse mode', () => {
+    const h = makeHarness({
+      nodes: [
+        user(1, 'q'),
+        {
+          kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1,
+          blocks: [{ kind: 'tool-call', callId: 'c1', name: 'bash', argsRaw: '{}' }],
+        },
+      ],
+    })
+    const view = render(<h.ChatView {...h.props} />)
+    act(() => { h.props.actions.setRepliesCollapsed(true) })
+    expect(view.queryByRole('button', { name: /^回复/ })).toBeNull()
+  })
 })

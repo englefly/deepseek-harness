@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+- button "Collapse replies"
 - text: Render this mathematical proof. {{clock}}
 - button "Copy":
   - img

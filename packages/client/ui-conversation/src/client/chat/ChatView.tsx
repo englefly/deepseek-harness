@@ -156,7 +156,7 @@ function TurnStatus({ startTime, t }: {
  * ordered business Node crosses the keyed renderer seat.
  */
 export function ChatView({
-  useSession, useSessions, useStore, renderSlot, sessionId, openFile, loadOlder, loadImage, inspectCall, chatScroll, forkAt,
+  useSession, useSessions, useStore, actions, renderSlot, sessionId, openFile, loadOlder, loadImage, inspectCall, chatScroll, forkAt,
   fileMentions, t,
 }: ChatViewSlotProps) {
   const order = useSession(s => s.chat.order)
@@ -171,6 +171,12 @@ export function ChatView({
   const hasMore = useSession(s => s.hasMore)
   const loadingOlder = useSession(s => s.loadingOlder)
   const selectedCallId = useStore(s => s.selection?.callId)
+  // `?? false`: persisted snapshots from before the field rehydrate without it.
+  const repliesCollapsed = useStore(s => s.repliesCollapsed ?? false)
+  // The scan-questions-first toggle is meaningful only once the flow carries
+  // at least one assistant reply to fold.
+  const hasAssistantNodes = useSession(s =>
+    s.chat.order.some(key => s.chat.nodes.get(key)?.kind === 'assistant-step'))
   const [fileOpenError, setFileOpenError] = useState<{ path: string; message: string } | null>(null)
   const [fileOpenBusy, setFileOpenBusy] = useState(false)
   // Close/retry must ignore a settlement that started before the latest
@@ -429,6 +435,18 @@ export function ChatView({
               </button>
             </div>
           )}
+          {hasAssistantNodes && (
+            <div className={css.collapseRow}>
+              <button
+                type="button"
+                className={css.collapseToggle}
+                aria-pressed={repliesCollapsed}
+                onClick={() => { actions.setRepliesCollapsed(!repliesCollapsed) }}
+              >
+                {repliesCollapsed ? t('chat.expandReplies') : t('chat.collapseReplies')}
+              </button>
+            </div>
+          )}
           {order.map(nodeKey => (
             <ChatNodeSeat
               key={nodeKey}
@@ -441,6 +459,7 @@ export function ChatView({
               forkAt={forkAt}
               renderMessageImages={renderMessageImages}
               fileMentions={fileMentions}
+              repliesCollapsed={repliesCollapsed}
               renderSlot={renderSlot}
               t={t}
             />

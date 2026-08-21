@@ -424,6 +424,12 @@ export interface ChatNodeOwnerProps {
   /** Render a historical image group through the attachment slot. */
   renderMessageImages: RenderMessageImages
   fileMentions: (owner: TurnTailOwnerProps) => MarkdownFileMentions | undefined
+  /**
+   * Whether the chat view collapses settled assistant replies into summary
+   * rows (the reader's scan-questions-first mode). Assistant renderers honor
+   * it; other node kinds ignore it.
+   */
+  repliesCollapsed: boolean
 }
 
 /** Full props of one registered keyed Chat business renderer. */

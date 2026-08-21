@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+- button "Collapse replies"
 - text: m1 7/25 {{clock}}
 - button "Copy":
   - img

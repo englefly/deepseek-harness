@@ -1,0 +1,78 @@
+/* Assistant reply summary/expand chrome (scan-questions-first mode). The
+   summary row is one 24px line that folds the whole reply; the expand bar
+   above an individually opened reply lets the reader fold it again. */
+
+.root {
+  min-width: 0;
+}
+
+/* The collapsed one-line summary: a full-width transparent button. */
+.summaryToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-s-strong-14);
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.summaryToggle:hover {
+  background: var(--dsw-alias-interactive-bg-hover-solid);
+}
+
+.summaryChevron {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.summaryLabel {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+}
+
+/* First text line of the reply; the row stays one line on any width. */
+.summaryPreview {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The fold-back bar above an individually opened reply in scan mode. */
+.expandBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--dsw-alias-interactive-bg-hover-solid);
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
+  cursor: pointer;
+}
+
+.expandBar:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.expandBarChevron {
+  flex: none;
+}
+
+.expandBarLabel {
+  white-space: nowrap;
+}

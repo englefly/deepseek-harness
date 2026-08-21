@@ -151,6 +151,31 @@
   opacity: 0.6;
 }
 
+/* Scan-questions-first row: a compact right-aligned toggle above the flow. */
+.collapseRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.collapseToggle {
+  border: none;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-interactive-bg-hover-solid);
+  cursor: pointer;
+}
+
+.collapseToggle:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.collapseToggle[aria-pressed='true'] {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
 /* Back-to-bottom: zero-height sticky slot so the control does not extend
    scrollHeight; the button translates up into the viewport. Under the
    conversation host, clearance sits above the sticky composer stack. */

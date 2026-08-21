@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+- button "Collapse replies"
 - text: Render adjacent CJK strong emphasis. {{clock}}
 - button "Copy":
   - img

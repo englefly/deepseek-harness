@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+- button "Collapse replies"
 - text: Show the Markdown image policy. {{clock}}
 - button "Copy":
   - img

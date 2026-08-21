@@ -296,6 +296,7 @@ function panelProps(data: WorkflowRunChatData, sessions = listState(), openSessi
     forkAt: () => {},
     renderMessageImages: () => null,
     fileMentions: () => undefined,
+    repliesCollapsed: false,
     openSession,
     t: makeTranslate(zh),
   }
